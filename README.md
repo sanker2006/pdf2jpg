@@ -15,7 +15,7 @@
 
 Download the Windows package from the GitHub Release:
 
-- `PDF转JPG工具-win-x64.zip`
+- `pdf2jpg-win-x64.zip`
 
 Unzip it and double-click:
 
