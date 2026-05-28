@@ -1,0 +1,28 @@
+# Build outputs
+bin/
+obj/
+dist/
+dist-single/
+
+# Local SDK and installers
+.dotnet/
+dotnet-install.ps1
+
+# Release artifacts
+*.zip
+*.7z
+*.rar
+
+# Smoke-test output
+smoke-output*/
+verification-output/
+_jpg_output/
+
+# IDE and OS files
+.vs/
+.vscode/
+*.user
+*.suo
+*.tmp
+Thumbs.db
+Desktop.ini
