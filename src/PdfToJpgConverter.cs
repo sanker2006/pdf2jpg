@@ -20,6 +20,8 @@ internal sealed class PdfToJpgConverter
         IProgress<int> progress,
         CancellationToken cancellationToken)
     {
+        ValidateOptions(options);
+
         var totalFiles = options.PdfFiles.Count;
         var completedFiles = 0;
 
@@ -40,13 +42,14 @@ internal sealed class PdfToJpgConverter
                 var outputDirectory = ResolveOutputDirectory(pdfFile, options.OutputDirectory, totalFiles);
 
                 Directory.CreateDirectory(outputDirectory);
-                log.Report($"开始转换：{Path.GetFileName(pdfFile)}，共 {document.PageCount} 页，计划输出 {pages.Count} 页。");
+                log.Report($"开始转换：{Path.GetFileName(pdfFile)}，共 {document.PageCount} 页，计划输出 {pages.Count} 张。");
 
-                foreach (var pageIndex in pages)
+                for (var outputIndex = 0; outputIndex < pages.Count; outputIndex++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    SavePageAsJpeg(document, pdfFile, outputDirectory, pageIndex, options);
-                    log.Report($"完成：{Path.GetFileName(pdfFile)} 第 {pageIndex + 1} 页");
+                    var pageIndex = pages[outputIndex];
+                    SavePageAsJpeg(document, pdfFile, outputDirectory, pageIndex, outputIndex + 1, options);
+                    log.Report($"完成：{Path.GetFileName(pdfFile)} 第 {pageIndex + 1} 页 -> 第 {outputIndex + 1} 张");
                 }
             }
             catch (OperationCanceledException)
@@ -65,6 +68,14 @@ internal sealed class PdfToJpgConverter
         }
     }
 
+    private static void ValidateOptions(PdfConversionOptions options)
+    {
+        if (options.PageNumberDigits is not 3 and not 4)
+        {
+            throw new ArgumentException("页码位数只能选择 3 位或 4 位。");
+        }
+    }
+
     private static string ResolveOutputDirectory(string pdfFile, string? selectedOutputDirectory, int totalFiles)
     {
         var baseDirectory = string.IsNullOrWhiteSpace(selectedOutputDirectory)
@@ -80,6 +91,7 @@ internal sealed class PdfToJpgConverter
         string pdfFile,
         string outputDirectory,
         int pageIndex,
+        int outputSequenceNumber,
         PdfConversionOptions options)
     {
         var pageSize = document.PageSizes[pageIndex];
@@ -87,7 +99,8 @@ internal sealed class PdfToJpgConverter
         var height = Math.Max(1, (int)Math.Round(pageSize.Height / 72d * options.Dpi));
 
         var baseName = Path.GetFileNameWithoutExtension(pdfFile);
-        var outputPath = Path.Combine(outputDirectory, $"{baseName}_page_{pageIndex + 1:000}.jpg");
+        var suffix = outputSequenceNumber.ToString(new string('0', options.PageNumberDigits));
+        var outputPath = Path.Combine(outputDirectory, $"{baseName}-{suffix}.jpg");
 
         if (File.Exists(outputPath) && !options.OverwriteExisting)
         {

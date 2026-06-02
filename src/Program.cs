@@ -32,6 +32,7 @@ internal static class Program
             long quality = 90;
             var pages = string.Empty;
             var overwrite = false;
+            var digits = 4;
 
             for (var i = 0; i < args.Length; i++)
             {
@@ -54,6 +55,9 @@ internal static class Program
                     case "--pages":
                         pages = RequireValue(args, ref i, "--pages");
                         break;
+                    case "--digits":
+                        digits = int.Parse(RequireValue(args, ref i, "--digits"));
+                        break;
                     case "--overwrite":
                         overwrite = true;
                         break;
@@ -71,7 +75,7 @@ internal static class Program
             Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
             using var logWriter = new StreamWriter(logPath, append: false);
 
-            var options = new PdfConversionOptions(inputFiles, outputDirectory, dpi, quality, pages, overwrite);
+            var options = new PdfConversionOptions(inputFiles, outputDirectory, dpi, quality, pages, overwrite, digits);
             var converter = new PdfToJpgConverter();
             converter.ConvertAsync(
                 options,
@@ -114,7 +118,7 @@ internal static class Program
 
     private static void ShowCommandLineHelp()
     {
-        Console.WriteLine("PDF转JPG工具 --input 文件.pdf --output 输出目录 [--dpi 200] [--quality 90] [--pages 1-3,8] [--overwrite]");
+        Console.WriteLine("PDF转JPG工具 --input 文件.pdf --output 输出目录 [--dpi 200] [--quality 90] [--pages 1-3,8] [--digits 4] [--overwrite]");
     }
 
     private sealed class ImmediateProgress<T>(Action<T> handler) : IProgress<T>

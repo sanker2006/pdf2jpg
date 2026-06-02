@@ -6,5 +6,6 @@ internal sealed record PdfConversionOptions(
     int Dpi,
     long JpegQuality,
     string PageRange,
-    bool OverwriteExisting
+    bool OverwriteExisting,
+    int PageNumberDigits
 );

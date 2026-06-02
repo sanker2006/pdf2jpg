@@ -9,6 +9,7 @@ internal sealed class MainForm : Form
     private readonly NumericUpDown _dpiInput = new();
     private readonly NumericUpDown _qualityInput = new();
     private readonly TextBox _pageRangeBox = new();
+    private readonly ComboBox _pageNumberDigitsBox = new();
     private readonly CheckBox _overwriteCheck = new();
     private readonly ProgressBar _progressBar = new();
     private readonly TextBox _logBox = new();
@@ -19,9 +20,9 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "PDF 转 JPG 工具";
-        Width = 900;
-        Height = 680;
-        MinimumSize = new Size(820, 600);
+        Width = 960;
+        Height = 700;
+        MinimumSize = new Size(880, 620);
         StartPosition = FormStartPosition.CenterScreen;
 
         BuildLayout();
@@ -38,7 +39,7 @@ internal sealed class MainForm : Form
         };
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 34));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 66));
 
@@ -90,12 +91,15 @@ internal sealed class MainForm : Form
     private Control BuildOptionsPanel()
     {
         var panel = new GroupBox { Text = "转换参数", Dock = DockStyle.Fill };
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, Padding = new Padding(8) };
-
-        for (var i = 0; i < 8; i++)
-        {
-            layout.ColumnStyles.Add(new ColumnStyle(i % 2 == 0 ? SizeType.Absolute : SizeType.Percent, i % 2 == 0 ? 72 : 25));
-        }
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 2, Padding = new Padding(8) };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 78));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 86));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 98));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
 
         _dpiInput.Minimum = 72;
         _dpiInput.Maximum = 1200;
@@ -108,6 +112,11 @@ internal sealed class MainForm : Form
         _qualityInput.Value = 90;
         _qualityInput.Dock = DockStyle.Fill;
 
+        _pageNumberDigitsBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        _pageNumberDigitsBox.Items.AddRange(new object[] { "4 位：0001", "3 位：001" });
+        _pageNumberDigitsBox.SelectedIndex = 0;
+        _pageNumberDigitsBox.Dock = DockStyle.Fill;
+
         _pageRangeBox.Dock = DockStyle.Fill;
         _pageRangeBox.PlaceholderText = "例如 1-5,8,10-12；留空表示全部";
 
@@ -118,10 +127,13 @@ internal sealed class MainForm : Form
         layout.Controls.Add(_dpiInput, 1, 0);
         layout.Controls.Add(new Label { Text = "JPG质量", TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Fill }, 2, 0);
         layout.Controls.Add(_qualityInput, 3, 0);
-        layout.Controls.Add(new Label { Text = "页面范围", TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Fill }, 4, 0);
-        layout.Controls.Add(_pageRangeBox, 5, 0);
-        layout.SetColumnSpan(_pageRangeBox, 2);
-        layout.Controls.Add(_overwriteCheck, 7, 0);
+        layout.Controls.Add(new Label { Text = "编号位数", TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Fill }, 4, 0);
+        layout.Controls.Add(_pageNumberDigitsBox, 5, 0);
+        layout.Controls.Add(new Label { Text = "页面范围", TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Fill }, 0, 1);
+        layout.Controls.Add(_pageRangeBox, 1, 1);
+        layout.SetColumnSpan(_pageRangeBox, 3);
+        layout.Controls.Add(_overwriteCheck, 4, 1);
+        layout.SetColumnSpan(_overwriteCheck, 2);
 
         panel.Controls.Add(layout);
         return panel;
@@ -242,7 +254,8 @@ internal sealed class MainForm : Form
             (int)_dpiInput.Value,
             (long)_qualityInput.Value,
             _pageRangeBox.Text.Trim(),
-            _overwriteCheck.Checked);
+            _overwriteCheck.Checked,
+            GetSelectedPageNumberDigits());
 
         try
         {
@@ -270,6 +283,11 @@ internal sealed class MainForm : Form
             _cancellationTokenSource.Dispose();
             _cancellationTokenSource = null;
         }
+    }
+
+    private int GetSelectedPageNumberDigits()
+    {
+        return _pageNumberDigitsBox.SelectedIndex == 1 ? 3 : 4;
     }
 
     private void OpenOutputDirectory()

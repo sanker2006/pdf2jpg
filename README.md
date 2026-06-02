@@ -8,6 +8,7 @@
 - Choose DPI for output clarity and image size.
 - Choose JPG quality for file size control.
 - Convert all pages or selected page ranges.
+- Choose three-digit or four-digit output numbering.
 - Keep batch outputs organized by source PDF name.
 - Run as a self-contained Windows app without installing .NET, Python, Adobe, Ghostscript, or Poppler.
 
@@ -32,6 +33,7 @@ PDF转JPG工具.exe
 | DPI | No | Default `200`; controls image resolution |
 | JPG quality | No | Default `90`; range `1-100` |
 | Page range | No | Empty means all pages; supports `1-5,8,10-12` |
+| Number digits | No | Default `4`; choose `3` for `001` or `4` for `0001` |
 | Overwrite existing files | No | Disabled by default to avoid accidental replacement |
 
 ## Outputs
@@ -40,8 +42,8 @@ For a single PDF:
 
 ```text
 output/
-  filename_page_001.jpg
-  filename_page_002.jpg
+  filename-0001.jpg
+  filename-0002.jpg
 ```
 
 For multiple PDFs:
@@ -49,12 +51,12 @@ For multiple PDFs:
 ```text
 output/
   file-a/
-    file-a_page_001.jpg
+    file-a-0001.jpg
   file-b/
-    file-b_page_001.jpg
+    file-b-0001.jpg
 ```
 
-Page numbers in file names are padded to three digits for easy sorting.
+Output numbers start from `001` for three-digit mode or `0001` for four-digit mode. If a page range is selected, numbering still starts from the first generated JPG in that conversion.
 
 ## Recommended Settings
 
@@ -63,6 +65,7 @@ Page numbers in file names are padded to three digits for easy sorting.
 | DPI | `200` | Good balance for most office documents |
 | JPG quality | `90` | Good quality without excessive file size |
 | Page range | empty | Converts all pages |
+| Number digits | `4` | Produces names like `filename-0001.jpg` |
 | Overwrite | off | Safer for archive and production work |
 
 DPI guidance:
